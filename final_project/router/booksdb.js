@@ -1,8 +1,13 @@
 const books = {
-  "9780141439518": { isbn: "9780141439518", title: "Pride and Prejudice", author: "Jane Austen", year: 1813, reviews: {} },
-  "9780061120084": { isbn: "9780061120084", title: "To Kill a Mockingbird", author: "Harper Lee", year: 1960, reviews: {} },
-  "9780451524935": { isbn: "9780451524935", title: "1984", author: "George Orwell", year: 1949, reviews: {} },
-  "9780743273565": { isbn: "9780743273565", title: "The Great Gatsby", author: "F. Scott Fitzgerald", year: 1925, reviews: {} },
-  "9780316769488": { isbn: "9780316769488", title: "The Catcher in the Rye", author: "J. D. Salinger", year: 1951, reviews: {} }
+  1: { author: "Chinua Achebe", title: "Things Fall Apart", reviews: {} },
+  2: { author: "Hans Christian Andersen", title: "Fairy tales", reviews: {} },
+  3: { author: "Dante Alighieri", title: "The Divine Comedy", reviews: {} },
+  4: { author: "Unknown", title: "The Epic Of Gilgamesh", reviews: {} },
+  5: { author: "Unknown", title: "The Book Of Job", reviews: {} },
+  6: { author: "Unknown", title: "One Thousand and One Nights", reviews: {} },
+  7: { author: "Unknown", title: "Njál's Saga", reviews: {} },
+  8: { author: "Jane Austen", title: "Pride and Prejudice", reviews: {} },
+  9: { author: "Honoré de Balzac", title: "Le Père Goriot", reviews: {} },
+  10: { author: "Samuel Beckett", title: "Molloy, Malone Dies, The Unnamable, the trilogy", reviews: {} }
 };
-module.exports = { books };
+module.exports = books;
