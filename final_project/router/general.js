@@ -1,43 +1,31 @@
 const express = require('express');
-const axios = require('axios');
-const { books } = require('./booksdb');
-const router = express.Router();
-const API_BASE = process.env.API_BASE || 'http://localhost:5000';
-
-router.get('/', (_req, res) => res.json(books));
-router.get('/isbn/:isbn', (req, res) => {
+const books = require('./booksdb.js');
+const { isValid, users } = require('./auth_users.js');
+const publicUsers = express.Router();
+publicUsers.post('/register', (req, res) => {
+  const { username, password } = req.body || {};
+  if (!username || !password) return res.status(400).json({ message: 'Username and password are required' });
+  if (isValid(username)) return res.status(409).json({ message: 'User already exists' });
+  users.push({ username, password });
+  return res.status(201).json({ message: 'User successfully registered. You can now log in.' });
+});
+publicUsers.get('/', (_req, res) => res.json(books));
+publicUsers.get('/isbn/:isbn', (req, res) => {
   const book = books[req.params.isbn];
   return book ? res.json(book) : res.status(404).json({ message: 'Book not found' });
 });
-router.get('/author/:author', (req, res) => {
-  const found = Object.values(books).filter(b => b.author.toLowerCase() === req.params.author.toLowerCase());
+publicUsers.get('/author/:author', (req, res) => {
+  const author = decodeURIComponent(req.params.author).toLowerCase();
+  const found = Object.values(books).filter(book => book.author.toLowerCase() === author);
   return found.length ? res.json(found) : res.status(404).json({ message: 'No books found for author' });
 });
-router.get('/title/:title', (req, res) => {
-  const q = req.params.title.toLowerCase();
-  const found = Object.values(books).filter(b => b.title.toLowerCase().includes(q));
+publicUsers.get('/title/:title', (req, res) => {
+  const title = decodeURIComponent(req.params.title).toLowerCase();
+  const found = Object.values(books).filter(book => book.title.toLowerCase().includes(title));
   return found.length ? res.json(found) : res.status(404).json({ message: 'No books found for title' });
 });
-router.get('/review/:isbn', (req, res) => {
+publicUsers.get('/review/:isbn', (req, res) => {
   const book = books[req.params.isbn];
   return book ? res.json(book.reviews) : res.status(404).json({ message: 'Book not found' });
 });
-
-// Axios async/await client implementations required by the assignment.
-async function getAllBooks() {
-  const { data } = await axios.get(`${API_BASE}/`);
-  return data;
-}
-async function getBooksByISBN(isbn) {
-  const { data } = await axios.get(`${API_BASE}/isbn/${encodeURIComponent(isbn)}`);
-  return data;
-}
-async function getBooksByAuthor(author) {
-  const { data } = await axios.get(`${API_BASE}/author/${encodeURIComponent(author)}`);
-  return data;
-}
-async function getBooksByTitle(title) {
-  const { data } = await axios.get(`${API_BASE}/title/${encodeURIComponent(title)}`);
-  return data;
-}
-module.exports = { router, getAllBooks, getBooksByISBN, getBooksByAuthor, getBooksByTitle };
+module.exports.general = publicUsers;
