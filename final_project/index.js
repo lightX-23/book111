@@ -1,17 +1,18 @@
 const express = require('express');
+const jwt = require('jsonwebtoken');
 const session = require('express-session');
-const customerRoutes = require('./router/auth_users');
-const generalRoutes = require('./router/general');
-
+const customerRoutes = require('./router/auth_users.js').authenticated;
+const generalRoutes = require('./router/general.js').general;
 const app = express();
 app.use(express.json());
-app.use(session({
-  secret: process.env.SESSION_SECRET || 'change-this-session-secret',
-  resave: false,
-  saveUninitialized: true
-}));
+app.use('/customer', session({ secret: process.env.SESSION_SECRET || 'fingerprint_customer', resave: true, saveUninitialized: true }));
+app.use('/customer/auth/*', (req, res, next) => {
+  const token = req.session.authorization && req.session.authorization.accessToken;
+  if (!token) return res.status(401).json({ message: 'Unauthorized: login required' });
+  try { req.user = jwt.verify(token, process.env.JWT_SECRET || 'book_review_secret'); next(); }
+  catch (_err) { return res.status(403).json({ message: 'Invalid or expired token' }); }
+});
 app.use('/customer', customerRoutes);
 app.use('/', generalRoutes);
-
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`Book Review API running on port ${PORT}`));
+app.listen(PORT, () => console.log('Server is running on port ' + PORT));
